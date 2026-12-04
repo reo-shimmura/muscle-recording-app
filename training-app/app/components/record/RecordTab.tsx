@@ -92,13 +92,14 @@ export default function RecordTab({
     <>
       <div className="element-container">
         <label>記録の種類</label>
-        <div className="row" style={{ flexWrap: 'wrap' }}>
+        <div className="flex gap-3 overflow-x-auto">
           {RECORD_KIND_TABS.map((tab) => (
             <Button
               key={tab.id}
               type="button"
               variant={kind === tab.id ? 'default' : 'outline'}
               onClick={() => setKind(tab.id)}
+              className="shrink-0 whitespace-nowrap"
             >
               <Icon name={tab.icon} color="currentColor" />
               {tab.label}
