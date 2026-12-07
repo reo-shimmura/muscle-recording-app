@@ -191,6 +191,7 @@ export default function Home() {
               customExercisesWithCategory={customExercisesWithCategory}
               onNavigateToGoals={() => setTab('goals')}
               onNavigateToRecord={() => setTab('write')}
+              onNavigateToRecords={() => setTab('records')}
               onLogout={handleLogout}
               bodyWeights={bodyWeights}
               habitGoals={habitGoals}

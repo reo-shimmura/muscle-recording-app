@@ -9,6 +9,8 @@ export interface TrainingRecord {
   /** 有酸素種目の距離（km）。任意 */
   distance_km?: number | null;
   memo: string;
+  /** 登録した日時（'YYYY-MM-DD HH:MM:SS'）。DBが付けるので、保存時には指定しない */
+  created_at?: string;
 }
 
 // 筋トレ：最大重量・累計セット数・累計回数 ／ 有酸素：累計距離(km)・累計時間(分)

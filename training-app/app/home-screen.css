@@ -209,31 +209,298 @@ body:has(.home-screen) {
   margin: 0.5rem -1rem -1rem;
 }
 
-/* 部位 */
-.home-parts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+/* 今日のミッション */
+.home-mission {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 左上の斜めの飾り */
+.home-mission::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.5rem;
+  height: 6rem;
+  background: linear-gradient(#dc2626, #991b1b);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.home-mission-head {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+  padding-left: 0.9rem;
 }
 
-.home-part {
-  padding: 0.7rem 0.5rem;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--foreground) 4%, var(--card));
-  text-align: center;
+.home-mission-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
 }
 
-.home-part b {
+.home-mission-date {
+  flex-shrink: 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.home-mission-lead {
+  margin: 0.35rem 0 0.9rem;
+  padding-left: 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.home-mission-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-mission-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.home-mission-list li + li {
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.home-mission-icon {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 13%, var(--card));
+}
+
+.home-mission-check {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 2px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 50%;
+}
+
+.home-mission-check[data-done="true"] {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.home-mission-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.home-mission-bar {
+  flex: 1;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 15%, var(--card));
+}
+
+.home-mission-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #dc2626;
+  transition: width 0.3s;
+}
+
+/* 狭い画面では、見出しと項目名が1行に収まるよう文字を小さくする */
+@media (max-width: 359px) {
+  .home-mission-head h2 {
+    font-size: 0.86rem;
+  }
+
+  .home-mission-list li {
+    font-size: 0.68rem;
+  }
+}
+
+/* 最終記録日 */
+.home-last {
+  padding: 0;
+  overflow: hidden;
+  /* 下の角に赤がにじまないよう、見出しの高さまでだけ塗る */
+  background: linear-gradient(115deg, #7f1d1d 0%, #991b1b 55%, #dc2626 100%) top / 100% 8rem no-repeat var(--card);
+}
+
+.home-last-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  color: #fff;
+}
+
+.home-last-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-last-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.home-last-head p {
+  margin: 0.1rem 0 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 0.72rem;
+}
+
+.home-screen .home-last-head button {
+  flex-shrink: 0;
+  gap: 0.1rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  background: none;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.home-screen .home-last-head button:focus-visible {
+  outline-color: #fff;
+}
+
+.home-last-body {
+  padding: 1.25rem 1rem 1rem;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+}
+
+.home-last-body .home-note {
+  margin: 0.75rem 0;
+}
+
+.home-last-updated {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 5%, var(--card));
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* 人体図。札の位置と引き出し線は BodyMap.tsx の座標で決まる */
+.body-map {
+  position: relative;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.body-map > svg {
   display: block;
+  width: 100%;
 }
 
-.home-part[data-alert="true"] {
-  background: color-mix(in srgb, var(--warning) 12%, var(--card));
+.body-map ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.home-part[data-alert="true"] span {
+.body-map-outline {
+  fill: color-mix(in srgb, var(--foreground) 9%, var(--card));
+}
+
+.body-map-base {
+  fill: color-mix(in srgb, var(--foreground) 17%, var(--card));
+}
+
+.body-map-active,
+.body-map-icon {
+  fill: var(--primary);
+}
+
+.body-map-leader polyline {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.body-map-leader circle {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 6;
+}
+
+.body-map-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 30%;
+  margin: 0;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--card));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  font-size: 0.7rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.body-map-label[data-side="left"] {
+  left: 0;
+}
+
+.body-map-label[data-side="right"] {
+  right: 0;
+}
+
+.body-map-label b {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.body-map-label[data-alert="true"] div > span {
   color: var(--warning);
   font-weight: 700;
+}
+
+.body-map-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.body-map-icon svg {
+  width: 1.5rem;
+  height: 1.6rem;
+}
+
+/* 狭い画面では、日付が札に収まるよう小さい絵を省く */
+@media (max-width: 359px) {
+  .body-map-icon {
+    display: none;
+  }
 }
 
 .home-details {

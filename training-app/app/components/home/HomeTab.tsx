@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import HomeHeader from './HomeHeader';
+import MissionCard from './MissionCard';
 import HabitRingCard from './HabitRingCard';
 import GoalProgressCard from './GoalProgressCard';
 import HeatmapCard from './HeatmapCard';
@@ -22,6 +23,7 @@ interface Props {
   customExercisesWithCategory: CustomExercise[];
   onNavigateToGoals: () => void;
   onNavigateToRecord: () => void;
+  onNavigateToRecords: () => void;
   onLogout: () => void;
   bodyWeights: BodyWeight[];
   habitGoals: HabitGoals;
@@ -31,7 +33,7 @@ interface Props {
 // ホームでは主要な目標のみ抜粋し、残りは目標管理タブに誘導する
 const MAX_ITEMS = 3;
 
-/** ホーム画面：今週の習慣・記録のヒートマップ・体の状態・目標などを、カードを並べて一覧表示する */
+/** ホーム画面：今日のミッション・今週の習慣・記録のヒートマップ・体の状態・目標などを、カードを並べて一覧表示する */
 export default function HomeTab({
   longTermGoals,
   weeklyGoal,
@@ -40,6 +42,7 @@ export default function HomeTab({
   customExercisesWithCategory,
   onNavigateToGoals,
   onNavigateToRecord,
+  onNavigateToRecords,
   onLogout,
   bodyWeights,
   habitGoals,
@@ -65,8 +68,9 @@ export default function HomeTab({
 
   return (
     <div className="home-screen">
-      <HomeHeader today={today} onAddRecord={onNavigateToRecord} onLogout={onLogout} />
+      <HomeHeader onAddRecord={onNavigateToRecord} onLogout={onLogout} />
 
+      <MissionCard records={records} bodyWeights={bodyWeights} foodIntakes={foodIntakes} today={today} />
       <HabitRingCard items={habitItems} weeklyGoalStreak={weeklyGoalStreak} onNavigateToGoals={onNavigateToGoals} />
       <HeatmapCard records={records} />
 
@@ -79,7 +83,7 @@ export default function HomeTab({
 
       <GoalProgressCard longTermItems={longTermItems} monthlyItems={monthlyItems} />
       <MotivationCard records={records} />
-      <LastTrainedCard records={records} categoryMap={categoryMap} />
+      <LastTrainedCard records={records} categoryMap={categoryMap} onShowAll={onNavigateToRecords} />
     </div>
   );
 }

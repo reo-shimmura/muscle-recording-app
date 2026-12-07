@@ -9,6 +9,14 @@ export interface LastTrained {
   daysAgo: number | null;
 }
 
+/** 最後に記録を登録した日時。登録日時の分かる記録がなければ null */
+export function latestCreatedAt(records: TrainingRecord[]): string | null {
+  return records.reduce<string | null>(
+    (latest, { created_at }) => (created_at && (!latest || created_at > latest) ? created_at : latest),
+    null
+  );
+}
+
 /**
  * 部位（カテゴリ）ごとに最後に鍛えた日を求める。
  * 空いている順に並べ、一度もやっていない部位は先頭に置く（次に鍛える候補を上に出すため）。
