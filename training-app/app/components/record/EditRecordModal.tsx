@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { NumberInput } from '@/components/ui/number-input';
 import ExerciseSelect from './ExerciseSelect';
+import RecordHeader from './RecordHeader';
+import RecordDateCard from './RecordDateCard';
+import CardioFields from './CardioFields';
+import SetNumberFields from './SetNumberFields';
+import MemoField from './MemoField';
+import RecordSubmitButton from './RecordSubmitButton';
 import { buildExerciseCategoryMap, CARDIO_CATEGORY } from '../../constants/exercises';
 import type { CustomExercise, TrainingRecord, AlertMessage } from '../../types';
 
@@ -13,6 +17,7 @@ interface Props {
   onSave: (id: number, updated: TrainingRecord) => Promise<boolean>;
   onSaveExercise: (name: string, category: string) => Promise<void>;
   onCancel: () => void;
+  onDeleteRequest: (id: number) => void;
   showMessage: (msg: AlertMessage) => void;
 }
 
@@ -25,15 +30,14 @@ export default function EditRecordModal({
   onSave,
   onSaveExercise,
   onCancel,
+  onDeleteRequest,
   showMessage,
 }: Props) {
   const [date, setDate] = useState(record.date);
   const [exercise, setExercise] = useState(record.exercise);
   const [exerciseNew, setExerciseNew] = useState('');
   const [exerciseNewCategory, setExerciseNewCategory] = useState('');
-  const [weight, setWeight] = useState(record.weight);
-  const [reps, setReps] = useState(record.reps);
-  const [sets, setSets] = useState(record.sets);
+  const [load, setLoad] = useState({ weight: record.weight, reps: record.reps, sets: record.sets });
   const [durationMinutes, setDurationMinutes] = useState(record.duration_minutes ?? 0);
   // 有酸素の距離（km）。任意項目で、0 のときは未入力として保存しない
   const [distanceKm, setDistanceKm] = useState(record.distance_km ?? 0);
@@ -78,9 +82,9 @@ export default function EditRecordModal({
           ...record,
           date,
           exercise: resolvedExercise,
-          weight: Math.max(0, weight),
-          reps: Math.max(1, reps),
-          sets: Math.max(1, sets),
+          weight: Math.max(0, load.weight),
+          reps: Math.max(1, load.reps),
+          sets: Math.max(1, load.sets),
           duration_minutes: null,
           distance_km: null,
           memo: memo.trim(),
@@ -96,9 +100,17 @@ export default function EditRecordModal({
 
   return (
     <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <h3>記録を編集</h3>
+      <div className="modal-content record-screen record-edit" role="dialog" aria-label="記録の編集" onClick={(e) => e.stopPropagation()}>
+        <RecordHeader
+          title="記録の編集"
+          backLabel="編集をやめる"
+          onBack={onCancel}
+          trashLabel="この記録を削除"
+          onTrash={() => record.id !== undefined && onDeleteRequest(record.id)}
+          disabled={loading}
+        />
         <form onSubmit={handleSubmit}>
+          <RecordDateCard date={date} onChange={setDate} icon="dumbbell" message="記録の内容を編集できます" />
           <ExerciseSelect
             value={exercise}
             newValue={exerciseNew}
@@ -110,85 +122,21 @@ export default function EditRecordModal({
             onNewCategoryChange={setExerciseNewCategory}
           />
 
-          <div className="element-container">
-            <label>日付</label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-
           {isCardio ? (
-            <>
-              <div className="element-container">
-                <label>時間（分）</label>
-                <NumberInput
-                  min="0"
-                  value={durationMinutes}
-                  onChange={setDurationMinutes}
-                  required
-                />
-              </div>
-              <div className="element-container">
-                <label>距離（km・任意）</label>
-                <NumberInput
-                  min="0"
-                  step="0.01"
-                  value={distanceKm}
-                  onChange={setDistanceKm}
-                  placeholder="例: 5.2"
-                />
-              </div>
-            </>
+            <CardioFields
+              durationMinutes={durationMinutes}
+              distanceKm={distanceKm}
+              onDurationChange={setDurationMinutes}
+              onDistanceChange={setDistanceKm}
+            />
           ) : (
-            <div className="element-container">
-              <label>重量・回数・セット数</label>
-              <div className="row">
-                <NumberInput
-                  min="0"
-                  step="0.5"
-                  value={weight}
-                  onChange={setWeight}
-                  placeholder="重量(kg)"
-                  required
-                />
-                <NumberInput
-                  min="1"
-                  value={reps}
-                  onChange={setReps}
-                  placeholder="回数"
-                  required
-                />
-                <NumberInput
-                  min="1"
-                  value={sets}
-                  onChange={setSets}
-                  placeholder="セット数"
-                  required
-                />
-              </div>
+            <div className="record-panel element-container">
+              <SetNumberFields item={load} onChange={(field, value) => setLoad((prev) => ({ ...prev, [field]: value }))} />
             </div>
           )}
 
-          <div className="element-container">
-            <label>メモ（任意）</label>
-            <textarea
-              value={memo}
-              onChange={(e) => setMemo(e.target.value)}
-              placeholder="トレーニングの感覚、調整内容など"
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
-            <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
-              キャンセル
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading && <span className="spinner"></span>} 保存
-            </Button>
-          </div>
+          <MemoField id="edit-memo" value={memo} onChange={setMemo} placeholder="トレーニングの感想、補足内容など" />
+          <RecordSubmitButton label="保存する" loading={loading} />
         </form>
       </div>
     </div>

@@ -319,7 +319,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  /* 下部ナビ(40)より上、モーダル内の Select の候補(50)より下にする */
+  z-index: 45;
 }
 
 .modal-content {

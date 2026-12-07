@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ProteinMeter from './ProteinMeter';
-import Icon from '../Icon';
+import RecordSubmitButton from './RecordSubmitButton';
 import { dailyProteinTarget, ratioToGrams, sumProteinByDate } from '../../lib/protein';
-import { toDateStr } from '../../lib/goalsProgress';
 import { PROTEIN_SCOOP_G, PROTEIN_SLIDER_STEP } from '../../constants/protein';
 import { calcProteinGrams, FOOD_BY_KEY, FOODS, formatFoodQuantity, PROTEIN_POWDER_KEY } from '../../constants/foods';
 import type { BodyWeight, FoodIntake, TrainingRecord } from '../../types';
 
 interface Props {
+  date: string;
   records: TrainingRecord[];
   bodyWeights: BodyWeight[];
   foodIntakes: FoodIntake[];
@@ -31,8 +31,7 @@ function percentLabel(ratio: number): string {
  * プロテインは1杯（30g）のうち飲んだ割合をつまみで、卵は個数、肉はg数で入力する。
  * その日のたんぱく質の合計と、体重から出した1日の目安をメーターで見せる。
  */
-export default function ProteinForm({ records, bodyWeights, foodIntakes, loading, onSave, onDelete }: Props) {
-  const [date, setDate] = useState(() => toDateStr(new Date()));
+export default function ProteinForm({ date, records, bodyWeights, foodIntakes, loading, onSave, onDelete }: Props) {
   const [foodKey, setFoodKey] = useState(PROTEIN_POWDER_KEY);
   const [ratio, setRatio] = useState(1);
   const [quantity, setQuantity] = useState(FOOD_BY_KEY[PROTEIN_POWDER_KEY].defaultQuantity);
@@ -76,11 +75,6 @@ export default function ProteinForm({ records, bodyWeights, foodIntakes, loading
   return (
     <form onSubmit={handleSubmit}>
       <div className="element-container">
-        <label htmlFor="protein-date">日付</label>
-        <input id="protein-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-      </div>
-
-      <div className="element-container">
         <label>食品</label>
         <Select value={foodKey} onValueChange={(value) => handleFoodChange(value ?? PROTEIN_POWDER_KEY)}>
           <SelectTrigger className="w-full">
@@ -94,7 +88,7 @@ export default function ProteinForm({ records, bodyWeights, foodIntakes, loading
         </Select>
       </div>
 
-      <div className="element-container">
+      <div className="record-panel element-container">
         {isPowder ? (
           <>
             <label htmlFor="protein-ratio">
@@ -142,7 +136,7 @@ export default function ProteinForm({ records, bodyWeights, foodIntakes, loading
         </div>
       </div>
 
-      <div className="element-container">
+      <div className="record-panel element-container">
         <label>
           この日のたんぱく質
           {target && (
@@ -153,12 +147,6 @@ export default function ProteinForm({ records, bodyWeights, foodIntakes, loading
           )}
         </label>
         <ProteinMeter consumed={consumed} adding={adding} target={target?.grams ?? null} />
-      </div>
-
-      <div className="element-container">
-        <Button type="submit" disabled={submitting || loading || amount <= 0}>
-          {submitting ? <span className="spinner"></span> : <Icon name="shaker" color="currentColor" />}記録する
-        </Button>
       </div>
 
       {dayIntakes.length > 0 && (
@@ -182,6 +170,8 @@ export default function ProteinForm({ records, bodyWeights, foodIntakes, loading
         たんぱく質の量は、文部科学省「日本食品標準成分表（八訂）増補2023年」の値（生）で計算しています。
         卵は1個（Mサイズ）の可食部を約50g、プロテインは粉の7割をたんぱく質としています。
       </p>
+
+      <RecordSubmitButton label="記録する" loading={submitting || loading} disabled={amount <= 0} />
     </form>
   );
 }
