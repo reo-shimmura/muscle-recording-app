@@ -14,7 +14,7 @@ export default function HomeHeader({ onAddRecord, onLogout }: Props) {
         <Icon name="lifter" size="1.75rem" color="#fff" style={{ marginRight: 0 }} />
       </span>
       <div className="home-header-text">
-        <h1>筋トレ記録</h1>
+        <h1>筋トレ記録・管理アプリ</h1>
       </div>
       <button type="button" className="home-icon-button" aria-label="ログアウト" title="ログアウト" onClick={onLogout}>
         <LogOut size={20} />
