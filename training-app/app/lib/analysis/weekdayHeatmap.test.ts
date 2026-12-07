@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeekdayHeatmap, countByWeekday } from './weekdayHeatmap';
+import { buildWeekdayHeatmap, countByWeekday, monthLabels } from './weekdayHeatmap';
 import type { TrainingRecord } from '../../types';
 
 function record(date: string, weight = 50): TrainingRecord {
@@ -40,5 +40,17 @@ describe('countByWeekday', () => {
     // 11/9(月) ×2件、11/14(土)、11/15(日)
     const counts = countByWeekday([record('2026-11-09'), record('2026-11-09'), record('2026-11-14'), record('2026-11-15')]);
     expect(counts).toEqual([1, 0, 0, 0, 0, 1, 1]);
+  });
+});
+
+describe('monthLabels', () => {
+  it('1日を含む週と、先頭の週に月を付ける', () => {
+    // 11/9・11/16・11/23・11/30（12/1 を含む）・12/7 の週
+    expect(monthLabels(buildWeekdayHeatmap([], '2026-12-07', 5))).toEqual(['11月', '', '', '12月', '']);
+  });
+
+  it('先頭のすぐ隣に次の月が来るときは、先頭の月を省く', () => {
+    // 11/23・11/30（12/1 を含む）・12/7 の週
+    expect(monthLabels(buildWeekdayHeatmap([], '2026-12-07', 3))).toEqual(['', '12月', '']);
   });
 });

@@ -1,0 +1,247 @@
+/*
+ * ホーム画面のスタイル。淡いグレーの背景に、白いカードを並べる。
+ * 色はテーマの変数から作り、ダークモードにも追従させる。
+ */
+.home-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ホームでは専用の上部を使うため、アプリ共通の見出しを出さない */
+body:has(.home-screen) .block-container > header {
+  display: none;
+}
+
+body:has(.home-screen) {
+  background: color-mix(in srgb, var(--foreground) 5%, var(--background));
+}
+
+/* ダークモードではカードの方が明るいので、背景を暗いままにして差を付ける */
+@media (prefers-color-scheme: dark) {
+  body:has(.home-screen) {
+    background: var(--background);
+  }
+}
+
+/* 上部 */
+.home-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.home-header-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #dc2626;
+}
+
+.home-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.home-screen .home-icon-button {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* カードの中では、白いカードと見分けられるようグレーにする */
+.home-screen .home-card .home-icon-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--card));
+}
+
+.home-screen button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* カード */
+.home-card {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.home-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.home-card-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.home-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+}
+
+.home-note {
+  margin: 0 0 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.home-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.home-value small {
+  margin-left: 0.15rem;
+  font-size: 0.9rem;
+}
+
+/* 今週の習慣（三重リング） */
+.home-rings {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.home-rings-figure {
+  position: relative;
+  flex: 0 1 11.25rem;
+  min-width: 7.5rem;
+}
+
+/* 狭い画面では、凡例の文字が細かく折り返さないようリングを小さくする */
+@media (max-width: 359px) {
+  .home-rings-figure {
+    flex-basis: 7.5rem;
+  }
+}
+
+.home-rings-figure svg {
+  display: block;
+  width: 100%;
+}
+
+.home-rings-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.home-rings-legend {
+  display: grid;
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-rings-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.home-rings-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.home-rings + .home-note {
+  margin: 0.75rem 0 0;
+}
+
+/* 小さいカード2枚と、縦長の体重カード */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.home-weight {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2 / span 2;
+  overflow: hidden;
+}
+
+/* グラフをカードの左右と下の端まで広げる */
+.home-weight-chart {
+  flex: 1;
+  min-height: 6rem;
+  margin: 0.5rem -1rem -1rem;
+}
+
+/* 部位 */
+.home-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.home-part {
+  padding: 0.7rem 0.5rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--foreground) 4%, var(--card));
+  text-align: center;
+}
+
+.home-part b {
+  display: block;
+}
+
+.home-part[data-alert="true"] {
+  background: color-mix(in srgb, var(--warning) 12%, var(--card));
+}
+
+.home-part[data-alert="true"] span {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.home-details {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.home-details summary {
+  padding: 0.25rem 0;
+  cursor: pointer;
+}

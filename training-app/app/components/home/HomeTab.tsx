@@ -1,19 +1,18 @@
-import { useMemo, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useMemo } from 'react';
+import HomeHeader from './HomeHeader';
+import HabitRingCard from './HabitRingCard';
 import GoalProgressCard from './GoalProgressCard';
+import HeatmapCard from './HeatmapCard';
+import { LastRecordCard, ProteinCard } from './StatCards';
 import BodyWeightCard from './BodyWeightCard';
 import MotivationCard from './MotivationCard';
 import LastTrainedCard from './LastTrainedCard';
-import CalendarGrid from '../calendar/CalendarGrid';
 import { buildExerciseCategoryMap } from '../../constants/exercises';
-import { groupRecordsByExercise } from '../../lib/groupRecords';
 import { buildHabitItems, buildLongTermItems, buildMonthlyItems } from '../../lib/goalItems';
+import { toDateStr } from '../../lib/goalsProgress';
 import { calcWeeklyGoalStreak } from '../../lib/streak';
 import type { LongTermGoal, FrequencyGoal, TrainingRecord, CustomExercise, BodyWeight, FoodIntake } from '../../types';
 import type { HabitGoals } from '../../hooks/useGoals';
-import Icon from '../Icon';
-import { formatRecordDetail } from '../../lib/recordFormat';
 
 interface Props {
   longTermGoals: LongTermGoal[];
@@ -22,6 +21,8 @@ interface Props {
   records: TrainingRecord[];
   customExercisesWithCategory: CustomExercise[];
   onNavigateToGoals: () => void;
+  onNavigateToRecord: () => void;
+  onLogout: () => void;
   bodyWeights: BodyWeight[];
   habitGoals: HabitGoals;
   foodIntakes: FoodIntake[];
@@ -30,7 +31,7 @@ interface Props {
 // ホームでは主要な目標のみ抜粋し、残りは目標管理タブに誘導する
 const MAX_ITEMS = 3;
 
-/** ホーム画面：長期・週間・月間の目標達成度をリング型グラフで一覧表示する */
+/** ホーム画面：今週の習慣・記録のヒートマップ・体の状態・目標などを、カードを並べて一覧表示する */
 export default function HomeTab({
   longTermGoals,
   weeklyGoal,
@@ -38,22 +39,18 @@ export default function HomeTab({
   records,
   customExercisesWithCategory,
   onNavigateToGoals,
+  onNavigateToRecord,
+  onLogout,
   bodyWeights,
   habitGoals,
   foodIntakes,
 }: Props) {
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const selectedDateRecords = selectedDate ? records.filter((r) => r.date === selectedDate) : [];
-  const groupedDateRecords = groupRecordsByExercise(selectedDateRecords);
+  const today = toDateStr(new Date());
 
   const categoryMap = useMemo(
     () => buildExerciseCategoryMap(customExercisesWithCategory),
     [customExercisesWithCategory]
   );
-
-  // 目標の進捗カード（横棒）の項目。習慣の3つは目標が未設定でも常に表示する
   const habitItems = useMemo(
     () => buildHabitItems({ weeklyGoal, habitGoals, records, foodIntakes, bodyWeights }),
     [weeklyGoal, habitGoals, records, foodIntakes, bodyWeights]
@@ -67,63 +64,22 @@ export default function HomeTab({
   const weeklyGoalStreak = useMemo(() => calcWeeklyGoalStreak(weeklyGoal, records), [weeklyGoal, records]);
 
   return (
-    <div>
-      <h3><Icon name="home" />ホーム</h3>
+    <div className="home-screen">
+      <HomeHeader today={today} onAddRecord={onNavigateToRecord} onLogout={onLogout} />
 
-      <MotivationCard records={records} />
+      <HabitRingCard items={habitItems} weeklyGoalStreak={weeklyGoalStreak} onNavigateToGoals={onNavigateToGoals} />
+      <HeatmapCard records={records} />
 
-      <GoalProgressCard
-        habitItems={habitItems}
-        longTermItems={longTermItems}
-        monthlyItems={monthlyItems}
-        weeklyGoalStreak={weeklyGoalStreak}
-        onNavigateToGoals={onNavigateToGoals}
-      />
-
-      <LastTrainedCard records={records} categoryMap={categoryMap} />
-
-      <BodyWeightCard bodyWeights={bodyWeights} />
-
-      <div className="element-container">
-        <h4><Icon name="calendar" />カレンダー</h4>
-        <CalendarGrid
-          records={records}
-          currentMonth={currentMonth}
-          currentYear={currentYear}
-          selectedDate={selectedDate}
-          onMonthChange={(month, year) => {
-            setCurrentMonth(month);
-            setCurrentYear(year);
-          }}
-          onDateSelect={setSelectedDate}
-        />
-
-        <Dialog open={!!selectedDate} onOpenChange={(open) => { if (!open) setSelectedDate(null); }}>
-          <DialogContent className="sm:max-w-md max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle><Icon name="training-log" />{selectedDate} のトレーニング内容</DialogTitle>
-            </DialogHeader>
-            {selectedDateRecords.length === 0 ? (
-              <div className="small-muted">この日のトレーニング記録はありません。</div>
-            ) : (
-              <div>
-                {groupedDateRecords.map((group) => (
-                  <Card key={group.exercise} className="mb-3 border-l-4 border-l-primary">
-                    <CardContent>
-                      <div className="record-item-title">{group.exercise}</div>
-                      {group.records.map((r) => (
-                        <div key={r.id} className="record-item-meta">
-                          {formatRecordDetail(r)}
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
+      {/* 左に小さいカードを2枚、右に縦長の体重カード */}
+      <div className="home-stats">
+        <ProteinCard records={records} bodyWeights={bodyWeights} foodIntakes={foodIntakes} today={today} />
+        <LastRecordCard records={records} today={today} />
+        <BodyWeightCard bodyWeights={bodyWeights} />
       </div>
+
+      <GoalProgressCard longTermItems={longTermItems} monthlyItems={monthlyItems} />
+      <MotivationCard records={records} />
+      <LastTrainedCard records={records} categoryMap={categoryMap} />
     </div>
   );
 }

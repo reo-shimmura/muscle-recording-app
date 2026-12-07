@@ -65,3 +65,17 @@ export function countByWeekday(records: TrainingRecord[]): number[] {
   }
   return counts;
 }
+
+/**
+ * 週（列）ごとに、上に出す月の名前を返す（出さない列は空文字）。
+ * 1日を含む週に付ける。先頭の列にも付けるが、すぐ隣に次の月が来るときは重なるので省く。
+ */
+export function monthLabels(grid: HeatCell[][]): string[] {
+  const monthOf = (date: string) => `${Number(date.slice(5, 7))}月`;
+  const labels = grid.map((week) => {
+    const first = week.find((cell) => cell.date.endsWith('-01'));
+    return first ? monthOf(first.date) : '';
+  });
+  if (labels.length > 0 && !labels[0] && !labels[1]) labels[0] = monthOf(grid[0][0].date);
+  return labels;
+}

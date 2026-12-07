@@ -174,33 +174,49 @@ export default function Home() {
 
   return (
     <div>
-      {/* 記録追加は専用の上部バーと背景を持つ画面なので、共通のカードには入れない */}
-      {tab === 'write' ? (
+      {/* ホームと記録追加は専用の上部と背景を持つ画面なので、共通のカードには入れない */}
+      {tab === 'home' || tab === 'write' ? (
         <>
           {message && (
             <div className="record-message">
               <AlertMessage message={message} />
             </div>
           )}
-          <RecordTab
-            customExercises={customExercises}
-            customExercisesWithCategory={customExercisesWithCategory}
-            allExercisesFlat={allExercisesFlat}
-            loading={loading}
-            onSave={handleSaveRecords}
-            onSaveExercise={handleSaveExercise}
-            showMessage={showMessage}
-            onBack={() => setTab('home')}
-            records={records}
-            foodIntakes={foodIntakes}
-            foodLoading={foodLoading}
-            onSaveFood={saveFoodIntake}
-            onDeleteFood={deleteFoodIntake}
-            bodyWeights={bodyWeights}
-            bodyWeightLoading={bodyWeightLoading}
-            onSaveBodyWeight={saveBodyWeight}
-            onDeleteBodyWeight={deleteBodyWeight}
-          />
+          {tab === 'home' ? (
+            <HomeTab
+              longTermGoals={longTermGoals}
+              weeklyGoal={weeklyGoal}
+              monthlyGoals={monthlyGoals}
+              records={records}
+              customExercisesWithCategory={customExercisesWithCategory}
+              onNavigateToGoals={() => setTab('goals')}
+              onNavigateToRecord={() => setTab('write')}
+              onLogout={handleLogout}
+              bodyWeights={bodyWeights}
+              habitGoals={habitGoals}
+              foodIntakes={foodIntakes}
+            />
+          ) : (
+            <RecordTab
+              customExercises={customExercises}
+              customExercisesWithCategory={customExercisesWithCategory}
+              allExercisesFlat={allExercisesFlat}
+              loading={loading}
+              onSave={handleSaveRecords}
+              onSaveExercise={handleSaveExercise}
+              showMessage={showMessage}
+              onBack={() => setTab('home')}
+              records={records}
+              foodIntakes={foodIntakes}
+              foodLoading={foodLoading}
+              onSaveFood={saveFoodIntake}
+              onDeleteFood={deleteFoodIntake}
+              bodyWeights={bodyWeights}
+              bodyWeightLoading={bodyWeightLoading}
+              onSaveBodyWeight={saveBodyWeight}
+              onDeleteBodyWeight={deleteBodyWeight}
+            />
+          )}
         </>
       ) : (
         <>
@@ -212,20 +228,6 @@ export default function Home() {
           <Card>
             <CardContent>
               {message && <AlertMessage message={message} />}
-
-              {tab === 'home' && (
-                <HomeTab
-                  longTermGoals={longTermGoals}
-                  weeklyGoal={weeklyGoal}
-                  monthlyGoals={monthlyGoals}
-                  records={records}
-                  customExercisesWithCategory={customExercisesWithCategory}
-                  onNavigateToGoals={() => setTab('goals')}
-                  bodyWeights={bodyWeights}
-                  habitGoals={habitGoals}
-                  foodIntakes={foodIntakes}
-                />
-              )}
 
               {tab === 'goals' && (
                 <GoalsTab

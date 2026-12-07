@@ -15,7 +15,7 @@ import { axisSpanDays, buildTimeAxis } from '../../lib/chartTimeAxis';
 import { toDateStr } from '../../lib/goalsProgress';
 import type { TrainingRecord } from '../../types';
 import { COLORS } from '../../constants/colors';
-import Icon from '../Icon';
+import HomeCard from './HomeCard';
 
 interface Props {
   records: TrainingRecord[];
@@ -56,10 +56,9 @@ export default function MotivationCard({ records }: Props) {
 
   if (!result || !axis) {
     return (
-      <div className="element-container">
-        <h4><Icon name="chart-up" />モチベーション</h4>
+      <HomeCard title="モチベーション" icon="chart-up">
         <div className="small-muted">トレーニングを記録すると、継続度の推移がここに表示されます。</div>
-      </div>
+      </HomeCard>
     );
   }
 
@@ -67,9 +66,7 @@ export default function MotivationCard({ records }: Props) {
   const scrollable = axisSpanDays(axis) > VISIBLE_DAYS;
 
   return (
-    <div className="element-container">
-      <h4><Icon name="chart-up" />モチベーション</h4>
-
+    <HomeCard title="モチベーション" icon="chart-up">
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
         <span style={{ fontSize: '2.25rem', fontWeight: 800, color: view.color, lineHeight: 1 }}>
           {Math.round(result.current)}
@@ -117,11 +114,12 @@ export default function MotivationCard({ records }: Props) {
         />
       </ScrollableTimeChart>
 
-      <div className="small-muted" style={{ fontSize: '0.75rem' }}>
-        {scrollable && '← 横にスライドすると過去の推移を見られます。'}
+      {scrollable && <div className="home-note">← 横にスライドすると過去の推移を見られます。</div>}
+      <details className="home-details">
+        <summary>数値の見方</summary>
         週{CONTINUITY_MIN_SESSIONS}回以上で継続とみなし、続けるほど上がりやすくなります（3か月でほぼ100）。
         記録が途切れると下がり、2週間空くと0に戻ります。高いときほど下がりにくくなります（点線より下は要注意）。
-      </div>
-    </div>
+      </details>
+    </HomeCard>
   );
 }
