@@ -13,7 +13,7 @@ interface Props {
   renderAction?: (item: GoalProgressItem) => ReactNode;
 }
 
-/** 小見出しと、目標の横棒の一覧（ホームの「目標の進捗」と目標管理画面の達成状況で共通） */
+/** 小見出しと、目標の横棒の一覧（目標管理画面の達成状況で使う） */
 export default function GoalProgressList({ icon, title, items, emptyMessage, renderAction }: Props) {
   if (items.length === 0 && !emptyMessage) return null;
 

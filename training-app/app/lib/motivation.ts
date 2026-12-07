@@ -114,6 +114,13 @@ function countRecentSessions(sessionDates: Set<string>, day: Date): number {
   return count;
 }
 
+/** 1日1点にまとめる。記録した日は上がった後の値を採り、時刻はその日の0時に揃える */
+export function toDailyPoints(points: MotivationPoint[]): MotivationPoint[] {
+  const byDate = new Map<string, MotivationPoint>();
+  for (const p of points) byDate.set(p.date, { ...p, time: parseLocalDate(p.date) });
+  return Array.from(byDate.values());
+}
+
 /**
  * 最初の記録日から today まで1日ずつ値を計算する。
  * 記録した日は「下がった後の値（0時）」と「上がった後の値（12時間後）」の2点を置く。

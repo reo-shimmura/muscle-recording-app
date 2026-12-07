@@ -53,8 +53,3 @@ export const NAV_COLORS = {
 export function primaryAlpha(alpha: number): string {
   return `rgba(220, 38, 38, ${alpha})`;
 }
-
-/** 警告色（#ea580c）を指定の不透明度で返す（警告の背景用） */
-export function warningAlpha(alpha: number): string {
-  return `rgba(234, 88, 12, ${alpha})`;
-}

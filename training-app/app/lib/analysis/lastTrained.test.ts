@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcLastTrainedByCategory } from './lastTrained';
+import { calcLastTrainedByCategory, latestCreatedAt } from './lastTrained';
 import type { TrainingRecord } from '../../types';
 
 function record(date: string, exercise: string): TrainingRecord {
@@ -7,6 +7,21 @@ function record(date: string, exercise: string): TrainingRecord {
 }
 
 const categoryMap = { ベンチプレス: '胸', スクワット: '脚', ラットプルダウン: '背中' };
+
+describe('latestCreatedAt', () => {
+  it('トレーニング日ではなく、登録日時が最も新しいものを返す', () => {
+    const records = [
+      { ...record('2026-12-04', 'ベンチプレス'), created_at: '2026-12-04 17:20:00' },
+      { ...record('2026-12-01', 'スクワット'), created_at: '2026-12-05 08:00:00' },
+      record('2026-12-06', 'ベンチプレス'),
+    ];
+    expect(latestCreatedAt(records)).toBe('2026-12-05 08:00:00');
+  });
+
+  it('記録がなければ null を返す', () => {
+    expect(latestCreatedAt([])).toBeNull();
+  });
+});
 
 describe('calcLastTrainedByCategory', () => {
   it('部位ごとの最終日と経過日数を求め、空いている順に並べる', () => {

@@ -1,53 +1,76 @@
-import { Button } from '@/components/ui/button';
-import GoalProgressList from './GoalProgressList';
+import type { ReactNode } from 'react';
+import { Check } from 'lucide-react';
+import HomeBandCard from './HomeBandCard';
+import PartIcon from './PartIcon';
 import Icon from '../Icon';
-import { hasAnyGoal, type GoalProgressItem } from '../../lib/goalItems';
+import type { GoalProgressItem } from '../../lib/goalItems';
 
 interface Props {
-  /** 習慣（今週）：筋トレ・プロテイン摂取・体重計の記録。目標の有無にかかわらず常に3件 */
-  habitItems: GoalProgressItem[];
   longTermItems: GoalProgressItem[];
   monthlyItems: GoalProgressItem[];
-  /** 週間目標を何週連続で達成しているか（0 なら表示しない） */
-  weeklyGoalStreak: number;
-  onNavigateToGoals: () => void;
+  onShowAll: () => void;
 }
 
-/**
- * ホーム画面：習慣（今週）・長期・月間の目標の進捗を、1つのカードに横棒で並べる。
- * 習慣の3つは目標が未設定でも常に表示し、今週の回数が分かるようにする。
- */
-export default function GoalProgressCard({ habitItems, longTermItems, monthlyItems, weeklyGoalStreak, onNavigateToGoals }: Props) {
-  const anyGoal = hasAnyGoal([...habitItems, ...longTermItems, ...monthlyItems]);
+// 見出しのトロフィーの色（赤い背景の上で目立つ金色）
+const TROPHY_COLOR = '#fbbf24';
+
+/** ホーム画面：長期・月間の目標の進捗を1行ずつ並べる。どちらも未設定なら表示しない */
+export default function GoalProgressCard({ longTermItems, monthlyItems, onShowAll }: Props) {
+  if (longTermItems.length === 0 && monthlyItems.length === 0) return null;
 
   return (
-    <div className="element-container">
-      <h4><Icon name="target" />目標の進捗</h4>
+    <HomeBandCard
+      title="目標の進捗"
+      lead="各目標の達成状況を確認できます"
+      icon="trophy"
+      iconColor={TROPHY_COLOR}
+      onShowAll={onShowAll}
+    >
+      {longTermItems.length > 0 && (
+        <section className="home-goals">
+          <h3><Icon name="trophy" />長期目標</h3>
+          {longTermItems.map((item) => (
+            <GoalRow key={item.key} item={item} icon={<Icon name="dumbbell" size="1.6rem" style={{ marginRight: 0 }} />} />
+          ))}
+        </section>
+      )}
+      {monthlyItems.length > 0 && (
+        <section className="home-goals">
+          <h3><Icon name="calendar" />月間目標（今月）</h3>
+          {/* 月間目標の項目名は部位名 */}
+          {monthlyItems.map((item) => <GoalRow key={item.key} item={item} icon={<PartIcon category={item.label} />} />)}
+        </section>
+      )}
+    </HomeBandCard>
+  );
+}
 
-      {weeklyGoalStreak > 0 && (
-        <div className="alert alert-success" style={{ marginBottom: '0.25rem' }}>
-          <Icon name="flame" color="var(--warning)" />週間目標 {weeklyGoalStreak}週連続達成中！
+/** 目標1件：アイコン、項目名と実績/目標、進捗バー、達成率 */
+function GoalRow({ item, icon }: { item: GoalProgressItem; icon: ReactNode }) {
+  const achieved = item.percent >= 100;
+  return (
+    <div className="home-goal">
+      <span className="home-goal-icon">{icon}</span>
+      <div className="home-goal-main">
+        <div className="home-goal-text">
+          <b>{item.label}</b>
+          <span>{item.current} / {item.target} {item.unit}</span>
         </div>
-      )}
-
-      <GoalProgressList icon="calendar-training" title="習慣（今週）" items={habitItems} />
-      <GoalProgressList icon="trophy" title="長期目標" items={longTermItems} />
-      <GoalProgressList icon="calendar" title="月間目標（今月）" items={monthlyItems} />
-
-      {anyGoal ? (
-        <Button variant="outline" size="sm" className="mt-2" onClick={onNavigateToGoals}>
-          すべての目標を見る
-        </Button>
-      ) : (
-        <>
-          <div className="small-muted" style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>
-            「目標管理」タブで目標を設定すると、達成率が表示されます。
-          </div>
-          <Button size="sm" className="mt-2" onClick={onNavigateToGoals}>
-            <Icon name="target" color="currentColor" />目標を設定する
-          </Button>
-        </>
-      )}
+        <div
+          className="home-goal-bar"
+          role="progressbar"
+          aria-label={item.label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(100, item.percent)}
+        >
+          <div style={{ width: `${Math.min(100, item.percent)}%` }} />
+        </div>
+      </div>
+      <span className="home-goal-percent" data-achieved={achieved}>
+        {achieved && <span className="home-goal-check"><Check size={11} strokeWidth={4} /></span>}
+        {item.percent}%
+      </span>
     </div>
   );
 }

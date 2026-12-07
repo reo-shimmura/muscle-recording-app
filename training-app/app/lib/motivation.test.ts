@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcMotivation, decayLevel, fadeDays, sessionGain, toMotivationStatus } from './motivation';
+import { calcMotivation, decayLevel, fadeDays, sessionGain, toMotivationStatus, toDailyPoints } from './motivation';
 import { addDaysStr } from './analysis/common';
 import type { TrainingRecord } from '../types';
 
@@ -46,6 +46,14 @@ describe('sessionGain（1回の上がり幅）', () => {
     expect(sessionGain(28)).toBe(5);
     expect(sessionGain(56)).toBeGreaterThan(5);
     expect(sessionGain(84)).toBe(8);
+  });
+});
+
+describe('toDailyPoints', () => {
+  it('1日1点にまとめ、記録した日は上がった後の値を0時の位置に置く', () => {
+    const point = (date: string, hour: number, level: number, isSession: boolean) => ({ date, time: new Date(`${date}T00:00:00`).getTime() + hour * 3600_000, level, isSession });
+    const daily = toDailyPoints([point('2026-12-01', 12, 5, true), point('2026-12-02', 0, 4, false), point('2026-12-02', 12, 9, true)]);
+    expect(daily).toEqual([point('2026-12-01', 0, 5, true), point('2026-12-02', 0, 9, true)]);
   });
 });
 
