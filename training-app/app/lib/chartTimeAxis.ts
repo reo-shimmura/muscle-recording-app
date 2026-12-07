@@ -27,7 +27,7 @@ export function parseLocalDate(dateStr: string): number {
 }
 
 /** ミリ秒の日付に日数を足す（月末・年末の繰り上がりは Date に任せる） */
-function addDays(time: number, days: number): number {
+export function addDays(time: number, days: number): number {
   const d = new Date(time);
   d.setDate(d.getDate() + days);
   return d.getTime();
@@ -81,6 +81,13 @@ export function buildTimeAxis(
 /** 軸全体の日数（横スクロール時の幅の計算に使う） */
 export function axisSpanDays(axis: TimeAxis): number {
   return diffDays(axis.domain[0], axis.domain[1]);
+}
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+/** 曜日1文字（例: 月） */
+export function formatWeekday(time: number): string {
+  return WEEKDAYS[new Date(time).getDay()];
 }
 
 /** 目盛りのラベル（例: 11/5） */

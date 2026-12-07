@@ -337,15 +337,15 @@ body:has(.home-screen) {
   }
 }
 
-/* 最終記録日 */
-.home-last {
+/* 色付きの見出しが付いたカード（目標の進捗・最終記録日） */
+.home-band {
   padding: 0;
   overflow: hidden;
   /* 下の角に赤がにじまないよう、見出しの高さまでだけ塗る */
   background: linear-gradient(115deg, #7f1d1d 0%, #991b1b 55%, #dc2626 100%) top / 100% 8rem no-repeat var(--card);
 }
 
-.home-last-head {
+.home-band-head {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -353,24 +353,24 @@ body:has(.home-screen) {
   color: #fff;
 }
 
-.home-last-head > div {
+.home-band-head > div {
   flex: 1;
   min-width: 0;
 }
 
-.home-last-head h2 {
+.home-band-head h2 {
   margin: 0;
   font-size: 1.1rem;
   line-height: 1.3;
 }
 
-.home-last-head p {
+.home-band-head p {
   margin: 0.1rem 0 0;
   color: rgb(255 255 255 / 85%);
   font-size: 0.72rem;
 }
 
-.home-screen .home-last-head button {
+.home-screen .home-band-head button {
   flex-shrink: 0;
   gap: 0.1rem;
   min-height: 2.75rem;
@@ -380,17 +380,17 @@ body:has(.home-screen) {
   font-size: 0.8rem;
 }
 
-.home-screen .home-last-head button:focus-visible {
+.home-screen .home-band-head button:focus-visible {
   outline-color: #fff;
 }
 
-.home-last-body {
+.home-band-body {
   padding: 1.25rem 1rem 1rem;
   border-radius: 20px 20px 0 0;
   background: var(--card);
 }
 
-.home-last-body .home-note {
+.home-band-body .home-note {
   margin: 0.75rem 0;
 }
 
@@ -431,8 +431,7 @@ body:has(.home-screen) {
   fill: color-mix(in srgb, var(--foreground) 17%, var(--card));
 }
 
-.body-map-active,
-.body-map-icon {
+.body-map-active {
   fill: var(--primary);
 }
 
@@ -485,21 +484,143 @@ body:has(.home-screen) {
   font-weight: 700;
 }
 
-.body-map-icon {
+/* 部位の小さい絵 */
+.part-icon {
   display: grid;
   flex-shrink: 0;
   place-items: center;
+  fill: var(--primary);
 }
 
-.body-map-icon svg {
+.part-icon svg {
   width: 1.5rem;
   height: 1.6rem;
 }
 
 /* 狭い画面では、日付が札に収まるよう小さい絵を省く */
 @media (max-width: 359px) {
-  .body-map-icon {
+  .body-map-label .part-icon {
     display: none;
+  }
+}
+
+/* 目標の進捗 */
+.home-goals + .home-goals {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.home-goals h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.home-goal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.home-goal-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+}
+
+.home-goal-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-goal-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* 長い種目名は省略せず折り返す */
+.home-goal-text b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-goal-text span {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.home-goal-bar {
+  height: 0.5rem;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 9%, var(--card));
+}
+
+.home-goal-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #dc2626;
+}
+
+.home-goal-percent {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: 3.8rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.home-goal-percent[data-achieved="true"] {
+  color: #059669;
+}
+
+.home-goal-check {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #059669;
+  color: #fff;
+}
+
+/* モチベーションのグラフの期間切り替え */
+.home-range {
+  display: flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 6%, var(--card));
+}
+
+.home-screen .home-range button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.home-screen .home-range button[aria-pressed="true"] {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* 狭い画面では、見出しが折り返さないよう切り替えを小さくする */
+@media (max-width: 359px) {
+  .home-screen .home-range button {
+    padding: 0 0.45rem;
+    font-size: 0.7rem;
   }
 }
 

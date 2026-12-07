@@ -81,7 +81,7 @@ export default function HomeTab({
         <BodyWeightCard bodyWeights={bodyWeights} />
       </div>
 
-      <GoalProgressCard longTermItems={longTermItems} monthlyItems={monthlyItems} />
+      <GoalProgressCard longTermItems={longTermItems} monthlyItems={monthlyItems} onShowAll={onNavigateToGoals} />
       <MotivationCard records={records} />
       <LastTrainedCard records={records} categoryMap={categoryMap} onShowAll={onNavigateToRecords} />
     </div>

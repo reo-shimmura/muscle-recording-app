@@ -19,6 +19,12 @@ interface Props<T extends { time: number; date: string }> {
   seriesKey: string;
   yDomain?: YAxisDomain;
   yTicks?: number[];
+  yTickFormatter?: (value: number) => string;
+  /** 横軸の目盛りの描き方（省略時は月/日の文字）。指定すると、すべての目盛りを省略せずに出す */
+  xTick?: ComponentProps<typeof XAxis>['tick'];
+  xAxisHeight?: number;
+  /** グラフの上の余白（吹き出しなどを置く場合に広げる） */
+  topMargin?: number;
   /** Tailwind の高さクラス（例: h-[200px]） */
   heightClass: string;
   /** 本体のグラフに描く系列や補助線（Line / Area / CartesianGrid / ReferenceLine など） */
@@ -47,10 +53,15 @@ export default function ScrollableTimeChart<T extends { time: number; date: stri
   seriesKey,
   yDomain = [0, 'auto'],
   yTicks,
+  yTickFormatter,
+  xTick,
+  xAxisHeight = X_AXIS_HEIGHT,
+  topMargin = MARGIN.top,
   heightClass,
   children,
 }: Props<T>) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const margin = { ...MARGIN, top: topMargin };
   const widthPercent = calcScrollWidthPercent(axis, visibleDays);
 
   // 表示幅やデータが変わったときは、右端（今日）が見える位置にする
@@ -63,9 +74,9 @@ export default function ScrollableTimeChart<T extends { time: number; date: stri
     <div style={{ display: 'flex' }}>
       {/* 縦軸だけのグラフ：見えない系列を置いて、本体と同じ縦軸の範囲を計算させる */}
       <ChartContainer config={config} className={`aspect-auto ${heightClass}`} style={{ width: Y_AXIS_WIDTH, flexShrink: 0 }}>
-        <ComposedChart data={data} margin={{ ...MARGIN, right: 0 }}>
-          <XAxis dataKey="time" type="number" tick={false} axisLine={false} tickLine={false} height={X_AXIS_HEIGHT} />
-          <YAxis domain={yDomain} ticks={yTicks} tickLine={false} axisLine={false} width={Y_AXIS_WIDTH} />
+        <ComposedChart data={data} margin={{ ...margin, right: 0 }}>
+          <XAxis dataKey="time" type="number" tick={false} axisLine={false} tickLine={false} height={xAxisHeight} />
+          <YAxis domain={yDomain} ticks={yTicks} tickFormatter={yTickFormatter} tickLine={false} axisLine={false} width={Y_AXIS_WIDTH} />
           <Line dataKey={seriesKey} stroke="transparent" dot={false} activeDot={false} isAnimationActive={false} />
         </ComposedChart>
       </ChartContainer>
@@ -74,7 +85,7 @@ export default function ScrollableTimeChart<T extends { time: number; date: stri
       <div ref={scrollRef} style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
         <div style={{ width: `${widthPercent}%` }}>
           <ChartContainer config={config} className={`aspect-auto ${heightClass} w-full`}>
-            <ComposedChart data={data} margin={MARGIN}>
+            <ComposedChart data={data} margin={margin}>
               <XAxis
                 dataKey="time"
                 type="number"
@@ -85,7 +96,8 @@ export default function ScrollableTimeChart<T extends { time: number; date: stri
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                height={X_AXIS_HEIGHT}
+                height={xAxisHeight}
+                {...(xTick ? { tick: xTick, interval: 0 } : {})}
               />
               <YAxis domain={yDomain} ticks={yTicks} hide />
               <ChartTooltip

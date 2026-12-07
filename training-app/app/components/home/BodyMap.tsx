@@ -1,5 +1,5 @@
-import Icon from '../Icon';
-import { BACK_SHAPES, BODY_OUTLINE, FRONT_SHAPES, type FrontShape } from '../../constants/bodyShapes';
+import PartIcon from './PartIcon';
+import { BODY_OUTLINE, FRONT_SHAPES, type FrontShape } from '../../constants/bodyShapes';
 import { formatRecordDate } from '../../lib/recordDate';
 import type { LastTrained } from '../../lib/analysis/lastTrained';
 
@@ -11,8 +11,6 @@ interface PartView {
   point: [number, number];
   /** 人体図で塗る部分 */
   shapes: FrontShape[];
-  /** 札の小さい絵。viewBox で切り取る範囲を指定する */
-  icon: { viewBox: string; paths: string[] } | 'muscle';
 }
 
 // 図全体の大きさと、その中での人体の位置。札の幅は home-screen.css の .body-map-label（30%）と揃える
@@ -24,33 +22,14 @@ const LABEL_WIDTH = WIDTH * 0.3;
 const pick = (...shapes: FrontShape[]) => shapes.map((s) => FRONT_SHAPES[s]);
 
 const PART_VIEWS: Record<string, PartView> = {
-  背中: {
-    side: 'left', labelY: 80, point: [462, 207], shapes: ['trapezius'],
-    icon: { viewBox: '950 290 268 356', paths: Object.values(BACK_SHAPES) },
-  },
-  肩: {
-    side: 'left', labelY: 275, point: [390, 258], shapes: ['deltoids'],
-    // 左右を入れると小さくなりすぎるため、片方の肩だけを切り取る
-    icon: { viewBox: '185 290 100 116', paths: pick('deltoids') },
-  },
-  腕: { side: 'left', labelY: 470, point: [361, 359], shapes: ['biceps', 'triceps', 'forearm'], icon: 'muscle' },
-  脚: {
-    side: 'left', labelY: 830, point: [426, 721], shapes: ['quadriceps', 'adductors'],
-    icon: { viewBox: '230 640 264 315', paths: pick('quadriceps', 'adductors') },
-  },
-  胸: {
-    side: 'right', labelY: 150, point: [592, 286], shapes: ['chest'],
-    icon: { viewBox: '248 310 232 132', paths: pick('chest') },
-  },
-  腹筋: {
-    side: 'right', labelY: 400, point: [556, 417], shapes: ['abs', 'obliques'],
-    icon: { viewBox: '250 410 226 310', paths: pick('abs', 'obliques') },
-  },
+  背中: { side: 'left', labelY: 80, point: [462, 207], shapes: ['trapezius'] },
+  肩: { side: 'left', labelY: 275, point: [390, 258], shapes: ['deltoids'] },
+  腕: { side: 'left', labelY: 470, point: [361, 359], shapes: ['biceps', 'triceps', 'forearm'] },
+  脚: { side: 'left', labelY: 830, point: [426, 721], shapes: ['quadriceps', 'adductors'] },
+  胸: { side: 'right', labelY: 150, point: [592, 286], shapes: ['chest'] },
+  腹筋: { side: 'right', labelY: 400, point: [556, 417], shapes: ['abs', 'obliques'] },
   // 有酸素は特定の部位ではないため、走るときによく使うすねとふくらはぎで表す
-  有酸素: {
-    side: 'right', labelY: 960, point: [607, 982], shapes: ['calves', 'tibialis'],
-    icon: { viewBox: '240 960 244 280', paths: pick('calves', 'tibialis') },
-  },
+  有酸素: { side: 'right', labelY: 960, point: [607, 982], shapes: ['calves', 'tibialis'] },
 };
 
 /** 最後に鍛えてからの日数を、塗りの濃さにする（最近ほど濃い。一度もなければ塗らない） */
@@ -98,7 +77,7 @@ export default function BodyMap({ items, alertDays }: Props) {
             data-alert={daysAgo === null || daysAgo >= alertDays}
             style={{ top: `${(view.labelY / HEIGHT) * 100}%` }}
           >
-            <span className="body-map-icon"><PartIcon icon={view.icon} /></span>
+            <PartIcon category={category} />
             <div>
               <b>{category}</b>
               <span>{dateLabel(lastDate)}</span>
@@ -125,14 +104,5 @@ function Leader({ view: { side, labelY, point: [x, y] } }: { view: PartView }) {
       <polyline points={`${startX},${labelY} ${bendX},${labelY} ${x},${y}`} />
       <circle cx={x} cy={y} r={11} />
     </g>
-  );
-}
-
-function PartIcon({ icon }: { icon: PartView['icon'] }) {
-  if (icon === 'muscle') return <Icon name="muscle" size="1.5rem" style={{ marginRight: 0 }} />;
-  return (
-    <svg viewBox={icon.viewBox} aria-hidden="true">
-      {icon.paths.map((d, i) => <path key={i} d={d} />)}
-    </svg>
   );
 }

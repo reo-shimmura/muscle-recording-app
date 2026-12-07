@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo } from 'react';
-import { ChevronRight, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import BodyMap from './BodyMap';
-import Icon from '../Icon';
+import HomeBandCard from './HomeBandCard';
 import { calcLastTrainedByCategory, latestCreatedAt } from '../../lib/analysis/lastTrained';
 import { toDateStr } from '../../lib/goalsProgress';
 import { formatRecordDate } from '../../lib/recordDate';
@@ -31,27 +31,14 @@ export default function LastTrainedCard({ records, categoryMap, onShowAll }: Pro
   const updatedAt = useMemo(() => latestCreatedAt(records), [records]);
 
   return (
-    <section className="home-card home-last">
-      <div className="home-last-head">
-        <Icon name="calendar" size="2rem" color="#fff" style={{ marginRight: 0 }} />
-        <div>
-          <h2>最終記録日</h2>
-          <p>各部位の最後に記録した日付です</p>
-        </div>
-        <button type="button" onClick={onShowAll}>
-          すべて見る<ChevronRight size={16} />
-        </button>
+    <HomeBandCard title="最終記録日" lead="各部位の最後に記録した日付です" icon="calendar" onShowAll={onShowAll}>
+      <BodyMap items={items} alertDays={ALERT_DAYS} />
+      <p className="home-note">色が濃い部位ほど最近の記録です。{ALERT_DAYS}日以上空いた部位は日付がオレンジになります。</p>
+      <div className="home-last-updated">
+        <Clock size={18} />
+        最終更新：{updatedAt ? formatDateTime(updatedAt) : 'まだ記録がありません'}
       </div>
-
-      <div className="home-last-body">
-        <BodyMap items={items} alertDays={ALERT_DAYS} />
-        <p className="home-note">色が濃い部位ほど最近の記録です。{ALERT_DAYS}日以上空いた部位は日付がオレンジになります。</p>
-        <div className="home-last-updated">
-          <Clock size={18} />
-          最終更新：{updatedAt ? formatDateTime(updatedAt) : 'まだ記録がありません'}
-        </div>
-      </div>
-    </section>
+    </HomeBandCard>
   );
 }
 
