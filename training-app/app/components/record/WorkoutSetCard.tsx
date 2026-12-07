@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { X } from 'lucide-react';
 import { NumberInput } from '@/components/ui/number-input';
 
 interface SetRow {
@@ -16,50 +16,31 @@ interface Props {
 
 /** セット1行分の入力（重量・回数・削除ボタン） */
 export default function WorkoutSetCard({ index, setRow, showDelete, onChange, onDelete }: Props) {
+  const name = `${index + 1}セット目`;
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: '1rem',
-        alignItems: 'flex-end',
-        marginBottom: '0.75rem',
-        padding: '0.75rem',
-        backgroundColor: 'var(--background-secondary)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '8px',
-      }}
-    >
-      <span style={{ minWidth: '4rem', fontWeight: 'bold', paddingBottom: '0.4rem' }}>
-        {index + 1}セット目
-      </span>
-      <div style={{ flex: 1 }}>
-        <label style={{ fontSize: '0.8rem' }}>重量 (kg)</label>
-        <NumberInput
-          step="0.5"
-          min="0"
-          value={setRow.weight}
-          onChange={(value) => onChange(index, 'weight', value)}
-          required
-        />
-      </div>
-      <div style={{ flex: 1 }}>
-        <label style={{ fontSize: '0.8rem' }}>回数</label>
-        <NumberInput
-          min="1"
-          value={setRow.reps}
-          onChange={(value) => onChange(index, 'reps', value)}
-          required
-        />
-      </div>
+    <div className="record-set-row">
+      <span className="record-set-name">{name}</span>
+      <NumberInput
+        aria-label={`${name}の重量 (kg)`}
+        inputMode="decimal"
+        step="0.5"
+        min="0"
+        value={setRow.weight}
+        onChange={(value) => onChange(index, 'weight', value)}
+        required
+      />
+      <NumberInput
+        aria-label={`${name}の回数`}
+        inputMode="numeric"
+        min="1"
+        value={setRow.reps}
+        onChange={(value) => onChange(index, 'reps', value)}
+        required
+      />
       {showDelete && (
-        <Button
-          type="button"
-          variant="destructive"
-          className="shrink-0"
-          onClick={() => onDelete(index)}
-        >
-          削除
-        </Button>
+        <button type="button" className="record-icon-button" aria-label={`${name}を削除`} onClick={() => onDelete(index)}>
+          <X size={18} />
+        </button>
       )}
     </div>
   );

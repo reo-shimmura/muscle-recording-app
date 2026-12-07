@@ -174,91 +174,102 @@ export default function Home() {
 
   return (
     <div>
-      <div className="mb-2 flex justify-end">
-        <Button variant="ghost" size="sm" onClick={handleLogout}>
-          ログアウト
-        </Button>
-      </div>
-      <Card>
-        <CardContent>
-          {message && <AlertMessage message={message} />}
-
-          {tab === 'home' && (
-            <HomeTab
-              longTermGoals={longTermGoals}
-              weeklyGoal={weeklyGoal}
-              monthlyGoals={monthlyGoals}
-              records={records}
-              customExercisesWithCategory={customExercisesWithCategory}
-              onNavigateToGoals={() => setTab('goals')}
-              bodyWeights={bodyWeights}
-              habitGoals={habitGoals}
-              foodIntakes={foodIntakes}
-            />
+      {/* 記録追加は専用の上部バーと背景を持つ画面なので、共通のカードには入れない */}
+      {tab === 'write' ? (
+        <>
+          {message && (
+            <div className="record-message">
+              <AlertMessage message={message} />
+            </div>
           )}
+          <RecordTab
+            customExercises={customExercises}
+            customExercisesWithCategory={customExercisesWithCategory}
+            allExercisesFlat={allExercisesFlat}
+            loading={loading}
+            onSave={handleSaveRecords}
+            onSaveExercise={handleSaveExercise}
+            showMessage={showMessage}
+            onBack={() => setTab('home')}
+            records={records}
+            foodIntakes={foodIntakes}
+            foodLoading={foodLoading}
+            onSaveFood={saveFoodIntake}
+            onDeleteFood={deleteFoodIntake}
+            bodyWeights={bodyWeights}
+            bodyWeightLoading={bodyWeightLoading}
+            onSaveBodyWeight={saveBodyWeight}
+            onDeleteBodyWeight={deleteBodyWeight}
+          />
+        </>
+      ) : (
+        <>
+          <div className="mb-2 flex justify-end">
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              ログアウト
+            </Button>
+          </div>
+          <Card>
+            <CardContent>
+              {message && <AlertMessage message={message} />}
 
-          {tab === 'write' && (
-            <RecordTab
-              customExercises={customExercises}
-              customExercisesWithCategory={customExercisesWithCategory}
-              allExercisesFlat={allExercisesFlat}
-              loading={loading}
-              onSave={handleSaveRecords}
-              onSaveExercise={handleSaveExercise}
-              showMessage={showMessage}
-              records={records}
-              foodIntakes={foodIntakes}
-              foodLoading={foodLoading}
-              onSaveFood={saveFoodIntake}
-              onDeleteFood={deleteFoodIntake}
-              bodyWeights={bodyWeights}
-              bodyWeightLoading={bodyWeightLoading}
-              onSaveBodyWeight={saveBodyWeight}
-              onDeleteBodyWeight={deleteBodyWeight}
-            />
-          )}
+              {tab === 'home' && (
+                <HomeTab
+                  longTermGoals={longTermGoals}
+                  weeklyGoal={weeklyGoal}
+                  monthlyGoals={monthlyGoals}
+                  records={records}
+                  customExercisesWithCategory={customExercisesWithCategory}
+                  onNavigateToGoals={() => setTab('goals')}
+                  bodyWeights={bodyWeights}
+                  habitGoals={habitGoals}
+                  foodIntakes={foodIntakes}
+                />
+              )}
 
-          {tab === 'goals' && (
-            <GoalsTab
-              longTermGoals={longTermGoals}
-              weeklyGoal={weeklyGoal}
-              monthlyGoals={monthlyGoals}
-              records={records}
-              customExercisesWithCategory={customExercisesWithCategory}
-              allExercisesFlat={allExercisesFlat}
-              onAddLongTermGoal={addLongTermGoal}
-              onDeleteLongTermGoal={deleteLongTermGoal}
-              onSaveWeeklyGoal={saveWeeklyGoal}
-              onSaveMonthlyGoals={saveMonthlyGoals}
-              habitGoals={habitGoals}
-              foodIntakes={foodIntakes}
-              bodyWeights={bodyWeights}
-              onSaveHabitGoals={saveHabitGoals}
-            />
-          )}
+              {tab === 'goals' && (
+                <GoalsTab
+                  longTermGoals={longTermGoals}
+                  weeklyGoal={weeklyGoal}
+                  monthlyGoals={monthlyGoals}
+                  records={records}
+                  customExercisesWithCategory={customExercisesWithCategory}
+                  allExercisesFlat={allExercisesFlat}
+                  onAddLongTermGoal={addLongTermGoal}
+                  onDeleteLongTermGoal={deleteLongTermGoal}
+                  onSaveWeeklyGoal={saveWeeklyGoal}
+                  onSaveMonthlyGoals={saveMonthlyGoals}
+                  habitGoals={habitGoals}
+                  foodIntakes={foodIntakes}
+                  bodyWeights={bodyWeights}
+                  onSaveHabitGoals={saveHabitGoals}
+                />
+              )}
 
-          {tab === 'calendar' && (
-            <CalendarTab records={records} foodIntakes={foodIntakes} bodyWeights={bodyWeights} />
-          )}
+              {tab === 'calendar' && (
+                <CalendarTab records={records} foodIntakes={foodIntakes} bodyWeights={bodyWeights} />
+              )}
 
-          {tab === 'stats' && (
-            <StatsTab
-              records={records}
-              bodyWeights={bodyWeights}
-              customExercisesWithCategory={customExercisesWithCategory}
-            />
-          )}
+              {tab === 'stats' && (
+                <StatsTab
+                  records={records}
+                  bodyWeights={bodyWeights}
+                  customExercisesWithCategory={customExercisesWithCategory}
+                />
+              )}
 
-          {tab === 'records' && (
-            <RecordsTab
-              records={records}
-              customExercisesWithCategory={customExercisesWithCategory}
-              onEditRequest={setEditingRecord}
-              onDeleteRequest={setDeleteConfirm}
-            />
-          )}
-        </CardContent>
-      </Card>
+              {tab === 'records' && (
+                <RecordsTab
+                  records={records}
+                  customExercisesWithCategory={customExercisesWithCategory}
+                  onEditRequest={setEditingRecord}
+                  onDeleteRequest={setDeleteConfirm}
+                />
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       <div className="bottom-nav-spacer" />
       <BottomNav tabs={MAIN_TABS} activeTab={tab} onTabChange={setTab} />
@@ -280,6 +291,10 @@ export default function Home() {
           onSave={handleUpdateRecord}
           onSaveExercise={handleSaveExercise}
           onCancel={() => setEditingRecord(null)}
+          onDeleteRequest={(id) => {
+            setEditingRecord(null);
+            setDeleteConfirm(id);
+          }}
           showMessage={showMessage}
         />
       )}

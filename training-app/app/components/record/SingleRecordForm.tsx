@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { NumberInput } from '@/components/ui/number-input';
 import ExerciseSelect from './ExerciseSelect';
 import WorkoutSetList from './WorkoutSetList';
+import CardioFields from './CardioFields';
+import MemoField from './MemoField';
+import RecordSubmitButton from './RecordSubmitButton';
 import { buildExerciseCategoryMap, CARDIO_CATEGORY } from '../../constants/exercises';
 import type { CustomExercise, TrainingRecord, AlertMessage } from '../../types';
-import Icon from '../Icon';
 
 interface Props {
+  date: string;
   customExercises: string[];
   customExercisesWithCategory: CustomExercise[];
   loading: boolean;
@@ -16,8 +17,9 @@ interface Props {
   showMessage: (msg: AlertMessage) => void;
 }
 
-/** 単体登録フォーム：種目・日付・セット一覧（有酸素種目は時間）・メモを入力して1種目分を登録 */
+/** 単体登録フォーム：種目・セット一覧（有酸素種目は時間）・メモを入力して1種目分を登録 */
 export default function SingleRecordForm({
+  date,
   customExercises,
   customExercisesWithCategory,
   loading,
@@ -25,7 +27,6 @@ export default function SingleRecordForm({
   onSaveExercise,
   showMessage,
 }: Props) {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [exercise, setExercise] = useState('');
   const [exerciseNew, setExerciseNew] = useState('');
   const [exerciseNewCategory, setExerciseNewCategory] = useState('');
@@ -118,38 +119,13 @@ export default function SingleRecordForm({
         onNewCategoryChange={setExerciseNewCategory}
       />
 
-      <div className="element-container">
-        <label>日付</label>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          required
-        />
-      </div>
-
       {isCardio ? (
-        <>
-          <div className="element-container">
-            <label>時間（分）</label>
-            <NumberInput
-              min="0"
-              value={durationMinutes}
-              onChange={setDurationMinutes}
-              required
-            />
-          </div>
-          <div className="element-container">
-            <label>距離（km・任意）</label>
-            <NumberInput
-              min="0"
-              step="0.01"
-              value={distanceKm}
-              onChange={setDistanceKm}
-              placeholder="例: 5.2"
-            />
-          </div>
-        </>
+        <CardioFields
+          durationMinutes={durationMinutes}
+          distanceKm={distanceKm}
+          onDurationChange={setDurationMinutes}
+          onDistanceChange={setDistanceKm}
+        />
       ) : (
         <WorkoutSetList
           sets={sets}
@@ -159,20 +135,8 @@ export default function SingleRecordForm({
         />
       )}
 
-      <div className="element-container">
-        <label>メモ（任意）</label>
-        <textarea
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-          placeholder="トレーニングの感覚、調整内容など"
-        />
-      </div>
-
-      <div className="element-container">
-        <Button type="submit" disabled={loading}>
-          {loading ? <span className="spinner"></span> : <Icon name="star" color="currentColor" />}記録する
-        </Button>
-      </div>
+      <MemoField id="record-memo" value={memo} onChange={setMemo} placeholder="トレーニングの感想、補足内容など" />
+      <RecordSubmitButton label="記録する" loading={loading} />
     </form>
   );
 }

@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import TabNav from '../TabNav';
 import Icon, { type IconName } from '../Icon';
+import RecordHeader from './RecordHeader';
+import RecordDateCard from './RecordDateCard';
+import SegmentedControl from './SegmentedControl';
+import TrainingPanel, { type EntryMode, type SetMode } from './TrainingPanel';
 import ProteinForm from './ProteinForm';
 import BodyWeightForm from './BodyWeightForm';
-import SingleRecordForm from './SingleRecordForm';
-import ApplySetForm from './ApplySetForm';
-import CreateSetForm from './CreateSetForm';
-import { useSetTemplates } from '../../hooks/useSetTemplates';
+import { toDateStr } from '../../lib/goalsProgress';
 import type { CustomExercise, TrainingRecord, AlertMessage, FoodIntake, BodyWeight } from '../../types';
 
 interface Props {
@@ -20,6 +19,7 @@ interface Props {
   onSave: (records: TrainingRecord[]) => Promise<boolean>;
   onSaveExercise: (name: string, category: string) => Promise<void>;
   showMessage: (msg: AlertMessage) => void;
+  onBack: () => void;
   records: TrainingRecord[];
   foodIntakes: FoodIntake[];
   foodLoading: boolean;
@@ -33,164 +33,86 @@ interface Props {
 
 type RecordKind = 'training' | 'protein' | 'bodyWeight';
 
-// 記録の種類（画面上部の選択ボタン）
-const RECORD_KIND_TABS: { id: RecordKind; label: string; icon: IconName }[] = [
-  { id: 'training', label: '筋トレ記録', icon: 'dumbbell' },
-  { id: 'protein', label: 'たんぱく質', icon: 'shaker' },
-  { id: 'bodyWeight', label: '体重', icon: 'scale' },
-];
+// 記録の種類ごとのアイコンと、日付カードに出す呼びかけの対象
+const RECORD_KINDS: Record<RecordKind, { label: string; icon: IconName; subject: string }> = {
+  training: { label: '筋トレ記録', icon: 'dumbbell', subject: 'トレーニング' },
+  protein: { label: 'たんぱく質', icon: 'shaker', subject: 'たんぱく質' },
+  bodyWeight: { label: '体重', icon: 'scale', subject: '体重' },
+};
 
-const ENTRY_MODE_TABS = [
-  { id: 'single', label: '単体登録' },
-  { id: 'set', label: 'セット登録' },
-];
+const KIND_OPTIONS = (Object.keys(RECORD_KINDS) as RecordKind[]).map((id) => ({
+  id,
+  label: RECORD_KINDS[id].label,
+  icon: <Icon name={RECORD_KINDS[id].icon} color="currentColor" style={{ marginRight: 0 }} />,
+}));
 
-const SET_MODE_TABS = [
-  { id: 'apply', label: 'セット一括記録', icon: 'lifter' as const },
-  { id: 'create', label: '新規セット作成', icon: 'pencil' as const },
-];
-
-/** 記録追加タブ：筋トレ記録（単体登録・セット登録）、たんぱく質（プロテイン・食事）、体重の3種類を切り替えて記録する */
-export default function RecordTab({
-  customExercises,
-  customExercisesWithCategory,
-  allExercisesFlat,
-  loading,
-  onSave,
-  onSaveExercise,
-  showMessage,
-  records,
-  foodIntakes,
-  foodLoading,
-  onSaveFood,
-  onDeleteFood,
-  bodyWeights,
-  bodyWeightLoading,
-  onSaveBodyWeight,
-  onDeleteBodyWeight,
-}: Props) {
+/** 記録追加タブ：日付と記録の種類（筋トレ・たんぱく質・体重）を選び、それぞれのフォームで記録する */
+export default function RecordTab(props: Props) {
+  const { records, bodyWeights, onBack } = props;
+  // 日付はローカル時刻の今日にする（UTC だと朝9時前に前日になるため）。3種類のフォームで共通に使う
+  const [date, setDate] = useState(() => toDateStr(new Date()));
   const [kind, setKind] = useState<RecordKind>('training');
-  const [entryMode, setEntryMode] = useState<'single' | 'set'>('single');
-  const [setTabMode, setSetTabMode] = useState<'apply' | 'create'>('apply');
+  const [entryMode, setEntryMode] = useState<EntryMode>('single');
+  const [setMode, setSetMode] = useState<SetMode>('apply');
+  // 値を変えるとフォームが作り直され、入力内容が初期値に戻る
+  const [formKey, setFormKey] = useState(0);
 
-  const {
-    setTemplates,
-    selectedTemplateId,
-    setItemsDraft,
-    newTemplateName,
-    newTemplateItems,
-    setSetItemsDraft,
-    setNewTemplateName,
-    setNewTemplateItems,
-    handleTemplateSelect,
-    addSetTemplateRow,
-    removeSetTemplateRow,
-    saveSetTemplate,
-  } = useSetTemplates(showMessage);
+  const { icon, subject } = RECORD_KINDS[kind];
+  const dayLabel = date === toDateStr(new Date()) ? '今日' : 'この日';
+
+  const handleClear = () => {
+    if (!window.confirm('入力中の内容をクリアしますか？（保存済みの記録は消えません）')) return;
+    setDate(toDateStr(new Date()));
+    setFormKey((prev) => prev + 1);
+  };
 
   return (
-    <>
-      <div className="element-container">
-        <label>記録の種類</label>
-        <div className="flex gap-3 overflow-x-auto">
-          {RECORD_KIND_TABS.map((tab) => (
-            <Button
-              key={tab.id}
-              type="button"
-              variant={kind === tab.id ? 'default' : 'outline'}
-              onClick={() => setKind(tab.id)}
-              className="shrink-0 whitespace-nowrap"
-            >
-              <Icon name={tab.icon} color="currentColor" />
-              {tab.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+    <div className="record-screen">
+      <RecordHeader title="記録の追加" backLabel="ホームへ戻る" onBack={onBack} trashLabel="入力をクリア" onTrash={handleClear} />
+      <RecordDateCard date={date} onChange={setDate} icon={icon} message={`${dayLabel}の${subject}を記録しましょう！`} />
+      <SegmentedControl label="記録の種類" options={KIND_OPTIONS} selected={kind} onSelect={setKind} />
+
+      {kind === 'training' && (
+        <TrainingPanel
+          key={formKey}
+          date={date}
+          entryMode={entryMode}
+          setMode={setMode}
+          onEntryModeChange={setEntryMode}
+          onSetModeChange={setSetMode}
+          customExercises={props.customExercises}
+          customExercisesWithCategory={props.customExercisesWithCategory}
+          allExercisesFlat={props.allExercisesFlat}
+          loading={props.loading}
+          onSave={props.onSave}
+          onSaveExercise={props.onSaveExercise}
+          showMessage={props.showMessage}
+        />
+      )}
 
       {kind === 'protein' && (
         <ProteinForm
+          key={formKey}
+          date={date}
           records={records}
           bodyWeights={bodyWeights}
-          foodIntakes={foodIntakes}
-          loading={foodLoading}
-          onSave={onSaveFood}
-          onDelete={onDeleteFood}
+          foodIntakes={props.foodIntakes}
+          loading={props.foodLoading}
+          onSave={props.onSaveFood}
+          onDelete={props.onDeleteFood}
         />
       )}
 
       {kind === 'bodyWeight' && (
         <BodyWeightForm
+          key={formKey}
+          date={date}
           bodyWeights={bodyWeights}
-          loading={bodyWeightLoading}
-          onSave={onSaveBodyWeight}
-          onDelete={onDeleteBodyWeight}
+          loading={props.bodyWeightLoading}
+          onSave={props.onSaveBodyWeight}
+          onDelete={props.onDeleteBodyWeight}
         />
       )}
-
-      {kind === 'training' && (
-        <>
-          <div className="element-container">
-            <label>登録方法</label>
-            <div className="row">
-              {ENTRY_MODE_TABS.map((tab) => (
-                <Button
-                  key={tab.id}
-                  type="button"
-                  variant={entryMode === tab.id ? 'default' : 'outline'}
-                  onClick={() => setEntryMode(tab.id as 'single' | 'set')}
-                >
-                  {tab.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {entryMode === 'single' && (
-            <SingleRecordForm
-              customExercises={customExercises}
-              customExercisesWithCategory={customExercisesWithCategory}
-              loading={loading}
-              onSave={onSave}
-              onSaveExercise={onSaveExercise}
-              showMessage={showMessage}
-            />
-          )}
-
-          {entryMode === 'set' && (
-            <>
-              <TabNav tabs={SET_MODE_TABS} activeTab={setTabMode} onTabChange={(id) => setSetTabMode(id as 'apply' | 'create')} />
-
-              {setTabMode === 'apply' && (
-                <ApplySetForm
-                  setTemplates={setTemplates}
-                  selectedTemplateId={selectedTemplateId}
-                  setItemsDraft={setItemsDraft}
-                  loading={loading}
-                  onTemplateSelect={handleTemplateSelect}
-                  onDraftChange={setSetItemsDraft}
-                  onSave={onSave}
-                  showMessage={showMessage}
-                />
-              )}
-
-              {setTabMode === 'create' && (
-                <CreateSetForm
-                  newTemplateName={newTemplateName}
-                  newTemplateItems={newTemplateItems}
-                  allExercisesFlat={allExercisesFlat}
-                  onNameChange={setNewTemplateName}
-                  onItemsChange={setNewTemplateItems}
-                  onAddRow={addSetTemplateRow}
-                  onRemoveRow={removeSetTemplateRow}
-                  onSave={saveSetTemplate}
-                  showMessage={showMessage}
-                />
-              )}
-            </>
-          )}
-        </>
-      )}
-    </>
+    </div>
   );
 }

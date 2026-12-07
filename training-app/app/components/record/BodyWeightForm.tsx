@@ -2,21 +2,19 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import Icon from '../Icon';
-import { toDateStr } from '../../lib/goalsProgress';
+import RecordSubmitButton from './RecordSubmitButton';
 import type { BodyWeight } from '../../types';
 
 interface Props {
+  date: string;
   bodyWeights: BodyWeight[];
   loading: boolean;
   onSave: (date: string, weightKg: number) => Promise<boolean>;
   onDelete: (id: number) => void;
 }
 
-/** 記録追加タブ「体重」：日付と体重を記録する（ホーム画面にあった入力フォームを移したもの） */
-export default function BodyWeightForm({ bodyWeights, loading, onSave, onDelete }: Props) {
-  // 日付はローカル時刻の今日にする（UTC だと朝9時前に前日になるため）
-  const [date, setDate] = useState(() => toDateStr(new Date()));
+/** 記録追加タブ「体重」：選んだ日付の体重を記録する（ホーム画面にあった入力フォームを移したもの） */
+export default function BodyWeightForm({ date, bodyWeights, loading, onSave, onDelete }: Props) {
   const [weightKg, setWeightKg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,11 +54,7 @@ export default function BodyWeightForm({ bodyWeights, loading, onSave, onDelete 
       )}
 
       <form onSubmit={handleSubmit}>
-        <div className="element-container">
-          <label htmlFor="body-weight-date">日付</label>
-          <input id="body-weight-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-        </div>
-        <div className="element-container">
+        <div className="record-panel element-container">
           <label htmlFor="body-weight-value">体重 (kg)</label>
           <input
             id="body-weight-value"
@@ -74,11 +68,7 @@ export default function BodyWeightForm({ bodyWeights, loading, onSave, onDelete 
           />
           <div className="small-muted" style={{ fontSize: '0.75rem' }}>同じ日付で記録すると、その日の体重を上書きします。</div>
         </div>
-        <div className="element-container">
-          <Button type="submit" disabled={submitting || loading}>
-            {submitting ? <span className="spinner"></span> : <Icon name="scale" color="currentColor" />}記録する
-          </Button>
-        </div>
+        <RecordSubmitButton label="記録する" loading={submitting || loading} />
       </form>
     </div>
   );

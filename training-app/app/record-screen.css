@@ -1,0 +1,348 @@
+/*
+ * 記録の追加・編集画面のスタイル。
+ * .record-screen の中だけに効かせ、他の画面の入力欄やボタンには影響させない。
+ * 色はテーマの変数から作り、ダークモードにも追従させる。
+ */
+.record-screen {
+  --record-tint: color-mix(in srgb, var(--primary) 8%, var(--background));
+  --record-line: color-mix(in srgb, var(--primary) 18%, var(--border-color));
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* 記録追加では専用の上部バーを使うため、アプリ共通の見出しを出さない */
+body:has(.record-screen:not(.record-edit)) .block-container > header {
+  display: none;
+}
+
+/* 画面上部から淡い赤を敷く（追加画面のみ） */
+body:has(.record-screen:not(.record-edit)) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 20%, var(--background)) 0,
+    color-mix(in srgb, var(--primary) 4%, var(--background)) 20rem
+  ) no-repeat color-mix(in srgb, var(--primary) 4%, var(--background));
+}
+
+.record-screen label,
+.record-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* 上部バー */
+.record-header {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.record-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.record-screen .record-icon-button {
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--foreground);
+}
+
+/* 日付カード */
+.record-date-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 6.5rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--record-line);
+  border-radius: 18px;
+  background: linear-gradient(110deg, var(--background) 45%, color-mix(in srgb, var(--primary) 22%, var(--background)));
+  box-shadow: var(--shadow-md);
+}
+
+.record-date-card:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.record-date-text {
+  position: relative;
+  z-index: 1;
+}
+
+.record-date-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.record-date-value small {
+  font-size: 1.05rem;
+}
+
+.record-date-message {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.record-date-figure {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -2.5rem;
+  width: 9rem;
+  height: 9rem;
+  opacity: 0.22;
+}
+
+/* 見た目の上に重ねる透明な日付入力（カード全体をタップできるようにする） */
+.record-screen .record-date-card input[type="date"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 丸い切り替えボタン */
+.record-segments {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  /* スクロールバーがボタンに重なるため隠す（指でのスクロールはできる） */
+  scrollbar-width: none;
+}
+
+.record-screen .record-segment {
+  flex: 1 0 auto;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  color: var(--foreground);
+}
+
+.record-screen .record-segment[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.record-screen button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* 入力欄・選択行 */
+.record-screen input[type="text"],
+.record-screen input[type="number"],
+.record-screen textarea {
+  border-color: var(--record-line);
+  border-radius: 12px;
+  background-color: var(--background);
+  font-weight: 500;
+  /* 16px 未満だと iPhone が入力時に画面を拡大するため */
+  font-size: 1rem;
+}
+
+.record-screen [data-slot="select-trigger"] {
+  gap: 0.75rem;
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--record-line);
+  border-radius: 14px;
+  background: var(--record-tint);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* 画像の「>」に合わせ、下向きの矢印を右向きにする */
+.record-screen [data-slot="select-trigger"] > :last-child {
+  transform: rotate(-90deg);
+}
+
+.record-panel {
+  padding: 1rem;
+  border: 1px solid var(--record-line);
+  border-radius: 18px;
+  background: var(--background);
+  box-shadow: var(--shadow-sm);
+}
+
+.record-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.record-new-exercise {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* 2〜3個の数値入力を横に並べる */
+.record-columns {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+input + .record-columns {
+  margin-top: 0.75rem;
+}
+
+.record-screen .record-columns label {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+}
+
+.record-screen .record-columns input {
+  margin-top: 0.35rem;
+  padding-inline: 0.5rem;
+  text-align: center;
+}
+
+/* セットの表 */
+.record-set-table {
+  padding: 0.75rem;
+  border: 1px solid var(--record-line);
+  border-radius: 14px;
+  background: var(--record-tint);
+}
+
+.record-set-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.record-set-table[data-deletable="true"] .record-set-row {
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+}
+
+.record-set-row + .record-set-row {
+  margin-top: 0.5rem;
+}
+
+.record-set-head {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.record-set-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.record-screen .record-set-row input {
+  padding-inline: 0.5rem;
+  text-align: center;
+}
+
+.record-screen .record-set-row .record-icon-button {
+  width: 2.25rem;
+}
+
+.record-screen .record-add-button {
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--record-line);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--primary);
+}
+
+.record-panel > .record-add-button {
+  margin-top: 0.75rem;
+}
+
+.record-screen .record-text-button {
+  gap: 0.25rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+/* メモ */
+.record-memo {
+  position: relative;
+}
+
+.record-memo svg {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.9rem;
+  color: var(--primary);
+}
+
+.record-screen .record-memo textarea {
+  display: block;
+  min-height: 4.5rem;
+  padding-left: 2.5rem;
+}
+
+/* 記録ボタン：追加画面では下部ナビのすぐ上に留める */
+.record-submit {
+  position: sticky;
+  bottom: calc(4.4rem + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.record-screen .record-submit button {
+  justify-content: center;
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: 999px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.record-screen .record-submit button:disabled {
+  /* 後ろの内容が透けないよう、半透明ではなく淡い色にする */
+  opacity: 1;
+  background: color-mix(in srgb, var(--primary-dark) 45%, var(--background));
+}
+
+/* 編集はモーダルで開くので、中だけをスクロールさせる */
+.record-edit {
+  max-width: 480px;
+  max-height: 92dvh;
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+.record-edit .record-submit {
+  bottom: 0;
+}
+
+/* 下までスクロールした状態で記録しても、結果やエラーに気づけるよう上部に留める */
+.record-message {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 30;
+}

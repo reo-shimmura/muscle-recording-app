@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import SetDraftItem from './SetDraftItem';
-import { Button } from '@/components/ui/button';
+import MemoField from './MemoField';
+import RecordSubmitButton from './RecordSubmitButton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { WorkoutSetItem, WorkoutSetTemplate, TrainingRecord, AlertMessage } from '../../types';
-import Icon from '../Icon';
 
 interface Props {
+  date: string;
   setTemplates: WorkoutSetTemplate[];
   selectedTemplateId: string;
   setItemsDraft: WorkoutSetItem[];
@@ -18,6 +19,7 @@ interface Props {
 
 /** 保存済みセットを選択して一括記録するフォーム */
 export default function ApplySetForm({
+  date,
   setTemplates,
   selectedTemplateId,
   setItemsDraft,
@@ -27,7 +29,6 @@ export default function ApplySetForm({
   onSave,
   showMessage,
 }: Props) {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [memo, setMemo] = useState('');
 
   const handleDraftChange = (index: number, field: keyof WorkoutSetItem, value: string | number) => {
@@ -67,43 +68,31 @@ export default function ApplySetForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <h4>セットを選択して一括記録</h4>
-      <div className="grid-cols-2">
-        <div className="element-container">
-          <label>セット選択</label>
-          <Select value={selectedTemplateId} onValueChange={(value) => onTemplateSelect(value ?? '')}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="-- 保存済みセットを選択 --" />
-            </SelectTrigger>
-            <SelectContent>
-              {setTemplates.map((template) => (
-                <SelectItem key={template.id} value={template.id}>{template.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="element-container">
-          <label>日付</label>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-        </div>
+      <div className="element-container">
+        <div className="record-label">保存済みのセット</div>
+        <Select value={selectedTemplateId} onValueChange={(value) => onTemplateSelect(value ?? '')}>
+          <SelectTrigger className="w-full" aria-label="保存済みのセット">
+            <SelectValue>
+              {(id: string) => setTemplates.find((t) => t.id === id)?.name ?? 'セットを選択'}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {setTemplates.map((template) => (
+              <SelectItem key={template.id} value={template.id}>{template.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {setTemplates.length === 0 && (
+          <div className="small-muted">保存済みのセットがありません。「新規セット作成」から作成できます。</div>
+        )}
       </div>
 
       {setItemsDraft.map((item, idx) => (
         <SetDraftItem key={`draft-${idx}`} item={item} index={idx} onChange={handleDraftChange} />
       ))}
 
-      <div className="element-container">
-        <label>メモ（任意）</label>
-        <textarea
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-          placeholder="セット全体に共通のメモ"
-        />
-      </div>
-
-      <Button type="submit" disabled={loading || setItemsDraft.length === 0}>
-        {loading ? <span className="spinner"></span> : <Icon name="rocket" color="currentColor" />}セット内容を一括記録
-      </Button>
+      <MemoField id="set-memo" value={memo} onChange={setMemo} placeholder="セット全体に共通のメモ" />
+      <RecordSubmitButton label="まとめて記録する" loading={loading} disabled={setItemsDraft.length === 0} />
     </form>
   );
 }
